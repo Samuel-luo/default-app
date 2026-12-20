@@ -20,7 +20,15 @@ struct FileTypeListView: View {
 
     private var filteredItems: [FileTypeItem] {
         guard !searchText.isEmpty else { return currentItems }
-        let query = searchText.lowercased()
+        
+        // Normalize search query: if user types ".pdf", treat it as "pdf"
+        var query = searchText.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        if query.hasPrefix(".") {
+            query = String(query.dropFirst())
+        }
+        
+        guard !query.isEmpty else { return currentItems }
+        
         return currentItems.filter { item in
             let defaultAppName = catalog.defaultAppNames[item.fileExtension] ?? ""
             return item.fileExtension.contains(query)

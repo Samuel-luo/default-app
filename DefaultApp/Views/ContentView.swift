@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var searchText = ""
     @State private var selectedTab: FileTypeListTab = .common
     @State private var isAddingExtension = false
+    @State private var isShowingInfo = false
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
     private var isSidebarVisible: Bool {
@@ -67,6 +68,13 @@ struct ContentView: View {
             }
             .presentationBackground(.regularMaterial)
         }
+        .sheet(isPresented: $isShowingInfo) {
+            InfoView(isPresented: $isShowingInfo)
+                .presentationBackground(.regularMaterial)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("ShowInfo"))) { _ in
+            isShowingInfo = true
+        }
         .task {
             await catalog.loadIfNeeded()
             if selection == nil {
@@ -78,4 +86,51 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+}
+
+private struct InfoView: View {
+    @Binding var isPresented: Bool
+
+    var body: some View {
+        VStack(spacing: 16) {
+            // High-resolution App Icon dynamically loaded from current application bundle
+            Image(nsImage: NSApplication.shared.applicationIconImage)
+                .resizable()
+                .frame(width: 64, height: 64)
+                .shadow(color: .black.opacity(0.12), radius: 8, x: 0, y: 4)
+
+            VStack(spacing: 4) {
+                Text("DefaultApp")
+                    .font(.title3.weight(.bold))
+                
+                Text("Version 1.0 (Build 2026)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            VStack(spacing: 8) {
+                Text("一款高品质、原生且高效的 macOS 文件关联管理工具。支持一键智能扫描并查看或修改任意扩展名的系统默认打开方式。")
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(4)
+                
+                Text("作者：Samuel Luo")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12)
+
+            Button("确定") {
+                isPresented = false
+            }
+            .buttonStyle(.glassProminent)
+            .keyboardShortcut(.defaultAction)
+            .pointingHandCursor()
+            .padding(.top, 8)
+        }
+        .padding(.vertical, 24)
+        .padding(.horizontal, 24)
+        .frame(width: 360)
+    }
 }

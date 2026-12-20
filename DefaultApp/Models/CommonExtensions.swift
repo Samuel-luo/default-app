@@ -46,6 +46,6 @@ enum CommonExtensions {
 
     static var uniqueItems: [FileTypeItem] {
         var seen = Set<String>()
-        return items.filter { seen.insert($0.utType.identifier).inserted }
+        return items.filter { seen.insert($0.fileExtension).inserted }
     }
 }
