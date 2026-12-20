@@ -1,3 +1,5 @@
+English | [中文](./README.zh.md)
+
 # DefaultApp
 
 DefaultApp is a native macOS application designed to easily manage default program associations for file extensions. It provides a clean, modern, and highly interactive user interface to view and modify which application opens specific file types globally across the system.
@@ -46,6 +48,16 @@ DefaultApp/
 └── Assets.xcassets/                  # App icon and accent color assets
 ```
 
+## Download
+
+Latest ad-hoc DMG:
+
+```text
+https://github.com/Samuel-luo/default-app/releases/latest/download/DefaultApp.dmg
+```
+
+After downloading, drag the app to Applications. On first launch, open **System Settings** -> **Privacy & Security** and click **Open Anyway**.
+
 ## How to Build and Run
 
 ### Requirements
@@ -64,41 +76,28 @@ DefaultApp/
 
 A build script is provided in the `Scripts` directory to compile the application and package it into a `.dmg` file.
 
-#### Unsigned Local Build
+#### Ad-hoc Local Build
 
-To build an unsigned DMG for local testing or sharing:
+To build an ad-hoc signed DMG for local testing or sharing:
 
 ```bash
 ./Scripts/build-dmg.sh
 ```
 
-The output DMG will be generated at `build/DefaultApp.dmg`.
+The output DMG will be generated at `build/DefaultApp.dmg`. The app and DMG are signed with an ad-hoc identity. This is enough for Apple silicon to launch the app. Gatekeeper still blocks a downloaded copy until you approve it.
 
-### 📦 How to Install and Run Unsigned DMG (Gatekeeper Bypass)
+#### How to Install and Run an Ad-hoc DMG
 
-Since the local build is unsigned and unnotarized, macOS Gatekeeper will block it by default with warnings like "App is damaged" or "Developer cannot be verified".
+1. Double-click `DefaultApp.dmg`.
+2. Drag `DefaultApp.app` into the `/Applications` folder.
+3. Open **System Settings** -> **Privacy & Security**.
+4. Click **Open Anyway** for DefaultApp and confirm.
 
-Please follow these steps to install and run the application:
+You can also clear the quarantine flag:
 
-1. **Install**:
-   - Double-click `DefaultApp.dmg`.
-   - Drag `DefaultApp.app` into the `/Applications` folder.
-
-2. **Bypass Security Check (Fastest - One-Line Terminal Command)**:
-   - Open **Terminal.app**.
-   - Run the following command (enter your Mac password if prompted):
-     ```bash
-     xattr -cr /Applications/DefaultApp.app
-     ```
-   - Now you can double-click and open `DefaultApp` normally from your Applications or Launchpad!
-
-3. **Alternative Bypass (Manual via System Settings)**:
-   - Double-click the app in `/Applications`. When the warning popup appears, click **Cancel**.
-   - Open **System Settings** -> **Privacy & Security**.
-   - Scroll down to the **Security** section.
-   - You will see a message: _"DefaultApp was blocked from use because it is not from an identified developer."_
-   - Click **Open Anyway** and enter your Mac credentials.
-   - Click **Open** on the final confirmation dialog.
+```bash
+xattr -cr /Applications/DefaultApp.app
+```
 
 #### Signed and Notarized Release Build
 
@@ -113,11 +112,11 @@ NOTARY_PROFILE=your-notary-profile-name \
 
 ## Development
 
-See [DEVELOPMENT.md](DEVELOPMENT.md).
+See [DEVELOPMENT.md](DEVELOPMENT.md). Chinese: [DEVELOPMENT.zh.md](DEVELOPMENT.zh.md).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Questions and ideas go to Discussions. Bugs and feature requests go to Issues. Code changes go to pull requests. An issue is optional.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Chinese: [CONTRIBUTING.zh.md](CONTRIBUTING.zh.md). Questions and ideas go to Discussions. Bugs and feature requests go to Issues. Code changes go to pull requests. An issue is optional.
 
 ## License
 
