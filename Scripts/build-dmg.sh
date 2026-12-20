@@ -7,8 +7,10 @@ SCHEME="DefaultApp"
 BUILD_DIR="$ROOT_DIR/build"
 DMG_PATH="$BUILD_DIR/DefaultApp.dmg"
 STAGING_DIR="$BUILD_DIR/dmg-staging"
+APP_NAME="DefaultApp.app"
+ENTITLEMENTS="$ROOT_DIR/DefaultApp/DefaultApp.entitlements"
 
-# Local unsigned DMG (default):
+# Local ad-hoc DMG (default):
 #   ./Scripts/build-dmg.sh
 #
 # Signed release DMG:
@@ -29,7 +31,7 @@ mkdir -p "$STAGING_DIR"
 if [[ "$RELEASE_BUILD" -eq 1 ]]; then
   ARCHIVE_PATH="$BUILD_DIR/DefaultApp.xcarchive"
   EXPORT_DIR="$BUILD_DIR/export"
-  APP_PATH="$EXPORT_DIR/DefaultApp.app"
+  APP_PATH="$EXPORT_DIR/$APP_NAME"
 
   echo "==> Building signed Release archive"
   xcodebuild \
@@ -52,15 +54,23 @@ if [[ "$RELEASE_BUILD" -eq 1 ]]; then
 
   cp -R "$APP_PATH" "$STAGING_DIR/"
 else
-  echo "==> Building unsigned Release .app"
+  echo "==> Building ad-hoc Release .app"
   xcodebuild \
     -project "$PROJECT" \
     -scheme "$SCHEME" \
     -configuration Release \
     -derivedDataPath "$BUILD_DIR/DerivedData" \
-    build
+    build \
+    CODE_SIGN_STYLE=Manual \
+    CODE_SIGN_IDENTITY="-" \
+    DEVELOPMENT_TEAM="" \
+    CODE_SIGNING_REQUIRED=YES \
+    CODE_SIGNING_ALLOWED=YES
 
-  cp -R "$BUILD_DIR/DerivedData/Build/Products/Release/DefaultApp.app" "$STAGING_DIR/"
+  APP_PATH="$BUILD_DIR/DerivedData/Build/Products/Release/$APP_NAME"
+  echo "==> Ad-hoc signing .app"
+  codesign --force --sign - --options runtime --entitlements "$ENTITLEMENTS" "$APP_PATH"
+  cp -R "$APP_PATH" "$STAGING_DIR/"
 fi
 
 ln -s /Applications "$STAGING_DIR/Applications"
@@ -73,9 +83,14 @@ hdiutil create \
   -format UDZO \
   "$DMG_PATH"
 
-if [[ -n "${SIGNING_IDENTITY:-}" ]]; then
-  echo "==> Signing DMG"
-  codesign --force --sign "$SIGNING_IDENTITY" "$DMG_PATH"
+if [[ "$RELEASE_BUILD" -eq 1 ]]; then
+  if [[ -n "${SIGNING_IDENTITY:-}" ]]; then
+    echo "==> Signing DMG"
+    codesign --force --sign "$SIGNING_IDENTITY" "$DMG_PATH"
+  fi
+else
+  echo "==> Ad-hoc signing DMG"
+  codesign --force --sign - "$DMG_PATH"
 fi
 
 if [[ -n "${NOTARY_PROFILE:-}" ]]; then

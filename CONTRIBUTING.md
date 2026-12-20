@@ -1,3 +1,5 @@
+English | [中文](./CONTRIBUTING.zh.md)
+
 - [How to participate](#how-to-participate)
 - [Discussions, issues, and pull requests](#discussions-issues-and-pull-requests)
 - [Make a change](#make-a-change)
