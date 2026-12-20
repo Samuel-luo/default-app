@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build ad-hoc DMG
+        run: ./Scripts/build-dmg.sh
+
+      - name: Prepare release assets
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp build/DefaultApp.dmg "build/DefaultApp-${VERSION}.dmg"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          {
+            echo "This is an ad-hoc signed DMG. After dragging the app to Applications, open System Settings → Privacy & Security → Open Anyway."
+            echo
+            echo "Latest download: https://github.com/Samuel-luo/default-app/releases/latest/download/DefaultApp.dmg"
+          } > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes "$(cat "$RUNNER_TEMP/release-notes.md")" \
+            "build/DefaultApp-${VERSION}.dmg" \
+            "build/DefaultApp.dmg"

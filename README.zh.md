@@ -1,5 +1,6 @@
 [English](./README.md) | 中文
 
+- [下载](#下载)
 - [功能](#功能)
 - [技术栈](#技术栈)
 - [工程结构](#工程结构)
@@ -8,6 +9,16 @@
 - [许可证](#许可证)
 
 DefaultApp 是一个原生 macOS 应用，用来查看和修改各类文件扩展名的默认打开方式。
+
+## 下载
+
+最新 ad-hoc 安装包：
+
+```text
+https://github.com/Samuel-luo/default-app/releases/latest/download/DefaultApp.dmg
+```
+
+下载后把应用拖到「应用程序」。首次打开时，到 **系统设置 → 隐私与安全性** 选择 **仍要打开**。
 
 ## 功能
 

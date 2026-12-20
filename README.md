@@ -48,6 +48,16 @@ DefaultApp/
 └── Assets.xcassets/                  # App icon and accent color assets
 ```
 
+## Download
+
+Latest ad-hoc DMG:
+
+```text
+https://github.com/Samuel-luo/default-app/releases/latest/download/DefaultApp.dmg
+```
+
+After downloading, drag the app to Applications. On first launch, open **System Settings** -> **Privacy & Security** and click **Open Anyway**.
+
 ## How to Build and Run
 
 ### Requirements
